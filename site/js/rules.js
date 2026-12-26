@@ -11,6 +11,10 @@ export function isAlert({ title, board }) {
   return !tags.some((t) => /(학과|학부|대학)(\s*행정실)?$/.test(t) && !MINE.test(t.replace(/\s*행정실$/, '')))
 }
 
+// 본문의 지원 자격에서 걸리는 공고 (소득 상한, 저학년 전용)
+const LIMITS = [/(지원\s?구간|소득\s?(구간|분위))[^\n※/]{0,15}이하/, /중위\s?소득\s?\d+\s?%\s?이하/, /[12]\s?학년\s?이하\s?재학/]
+export const outOfReach = (text) => LIMITS.some((re) => re.test(text))
+
 export function deadlineFromTitle(title, postedDate) {
   const m = title.match(/[~∼〜]\s*(\d{1,2})\s*[./]\s*(\d{1,2})/)
   if (!m) return null

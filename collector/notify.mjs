@@ -4,6 +4,8 @@ import * as webpush from 'web-push'
 import { isAlert } from '../site/js/rules.js'
 import { VAPID_PUBLIC_KEY } from '../site/js/config.js'
 
+export const reachable = (fresh, details) => fresh.filter((n) => !details[n.id]?.excluded)
+
 export function buildPayload(fresh) {
   const list = fresh.filter(isAlert)
   if (!list.length) return null
@@ -37,7 +39,7 @@ async function main() {
   const { VAPID_PRIVATE_KEY, PUSH_SUBSCRIPTION, TEST_PUSH, GITHUB_REPOSITORY } = process.env
   const payload = TEST_PUSH === 'true'
     ? { title: '챙김', body: '알림 시험입니다', url: './' }
-    : buildPayload(JSON.parse(await readFile('private/fresh.json', 'utf8')))
+    : buildPayload(reachable(JSON.parse(await readFile('private/fresh.json', 'utf8')), await readFile('site/data/details.json', 'utf8').then(JSON.parse, () => ({}))))
   if (!payload) return console.log('알릴 새 공지 없음')
   if (!VAPID_PRIVATE_KEY || !PUSH_SUBSCRIPTION) return console.log('알림 설정(Secrets)이 아직 없음')
   webpush.setVapidDetails(`https://github.com/${GITHUB_REPOSITORY ?? 'owner/inu-mate'}`, VAPID_PUBLIC_KEY, cleanKey(VAPID_PRIVATE_KEY))

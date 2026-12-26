@@ -39,3 +39,7 @@ test('붙여넣으며 섞인 공백과 따옴표는 걷어낸다', () => {
 test('형식이 다르면 값을 드러내지 않고 알려준다', () => {
   assert.throws(() => cleanKey('hello world'), (e) => /VAPID_PRIVATE_KEY/.test(e.message) && !/hello/.test(e.message))
 })
+import { reachable } from '../collector/notify.mjs'
+test('자격에서 걸리는 새 글은 알리지 않는다', () => {
+  assert.deepEqual(reachable([{ id: '1' }, { id: '2' }], { 1: { excluded: true } }), [{ id: '2' }])
+})

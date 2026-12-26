@@ -43,7 +43,8 @@ function detailBox(n) {
     d?.files.filter((f) => safe(f.url)).map((f) => h('p', {}, outside(f.url, `첨부: ${f.label}`))),
     h('div', { className: 'row' },
       safe(n.url) && outside(n.url, '원문 보기', 'button'),
-      dorm ? outside('https://dorm.inu.ac.kr', '생활원 홈페이지', 'button') : outside('https://portal.inu.ac.kr', '포털 로그인', 'button')))
+      outside('https://portal.inu.ac.kr', '포털 로그인', 'button'),
+      dorm && outside('https://dorm.inu.ac.kr', '생활원 홈페이지', 'button')))
 }
 
 export default function render(root, state, update) {
@@ -61,7 +62,7 @@ export default function render(root, state, update) {
   const fill = () => {
     if (!data) return
     boards.replaceChildren(...['', ...data.boards].map((b) => h('option', { value: b, selected: b === board }, b || '모든 게시판')))
-    const matched = data.notices.filter((n) => (!onlyMine || isAlert(n)) && (!board || n.board === board) && n.title.toLowerCase().includes(query.toLowerCase()))
+    const matched = data.notices.filter((n) => (!onlyMine || (isAlert(n) && !details[n.id]?.excluded)) && (!board || n.board === board) && n.title.toLowerCase().includes(query.toLowerCase()))
     const shown = matched.slice(0, limit)
     more.hidden = matched.length <= limit
     list.replaceChildren(...shown.map((n) => {

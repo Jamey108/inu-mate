@@ -1,4 +1,6 @@
 // 공지 원문에서 본문, 링크, 첨부파일을 뽑는다
+import { outOfReach } from '../site/js/rules.js'
+
 const TEXT_LIMIT = 900
 const ENTITIES = { nbsp: ' ', amp: '&', lt: '<', gt: '>', quot: '"', middot: '·', bull: '•', rarr: '→', rArr: '⇒', hellip: '…', times: '×', lsquo: '‘', rsquo: '’', ldquo: '“', rdquo: '”', sim: '~' }
 const decode = (s) => s.replace(/&(#x?[0-9a-f]+|\w+);/gi, (all, e) => {
@@ -37,6 +39,7 @@ export function parseArticle(html, base) {
   const masked = lines.replace(/(?<!\d)20\d{7}(?!\d)/g, '*********')
   const tail = file < 0 ? '' : html.slice(file, html.indexOf('class="row next"', file) > 0 ? html.indexOf('class="row next"', file) : file + 8000)
   return {
+    excluded: outOfReach(lines),
     text: masked.length > TEXT_LIMIT ? masked.slice(0, TEXT_LIMIT) + '…' : masked,
     links: [...new Map(links.map((l) => [l.url, l])).values()].slice(0, 8),
     files: anchors(tail, base).filter((a) => a.url.includes('download.do')).slice(0, 6),
