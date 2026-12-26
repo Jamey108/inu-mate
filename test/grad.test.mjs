@@ -8,7 +8,7 @@ const state = (patch) => ({ ...emptyState(), ...patch })
 const english = (name, score, expires) => summarize(state({ certs: [{ id: '1', name, score, issued: '2026-01-01', expires }] }), new Date('2026-12-26T12:00:00+09:00')).english
 
 test('P는 학점만, 평점에서는 제외', () => {
-  const r = summarize(state({ courses: [course('a', 'A+'), course('b', 'B0'), course('c', 'P', 2)] }))
+  const r = summarize(state({ courses: [course('a', 'A+'), course('b', 'B+'), course('c', 'P', 2)] }))
   assert.equal(r.total, 8)
   assert.equal(r.gpa, 4)
 })
