@@ -1,0 +1,7 @@
+DESIGN.md
+HANDOFF.md
+docs/
+.env
+private/
+node_modules/
+.superpowers/
