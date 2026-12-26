@@ -1,0 +1,30 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { load, save, exportJson, importJson, emptyState, KEY } from '../site/js/store.js'
+import { daysLeft, today } from '../site/js/dates.js'
+
+const mem = (init) => { const m = new Map(init ? [[KEY, init]] : []); return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, v) } }
+
+test('처음에는 빈 상태이고 기숙사 마감이 들어 있다', () => {
+  const { state, error } = load(mem())
+  assert.equal(error, null)
+  assert.deepEqual(state.deadlines.map((d) => d.date), ['2027-01-11', '2027-01-15', '2027-01-18'])
+})
+test('저장한 것을 다시 읽는다', () => {
+  const s = mem(); const state = emptyState(); state.routines.push({ id: '1', title: '영어', days: [1] })
+  save(s, state)
+  assert.equal(load(s).state.routines[0].title, '영어')
+})
+test('깨진 데이터는 오류를 알리고 원본을 남긴다', () => {
+  const s = mem('{oops')
+  assert.ok(load(s).error)
+  assert.equal(s.getItem(KEY), '{oops')
+})
+test('잘못된 백업은 거부한다', () => {
+  for (const t of ['{"a":1}', 'x', 'null', '{"version":1,"courses":3}']) assert.throws(() => importJson(t), t)
+})
+test('내보낸 것은 가져올 수 있다', () => assert.deepEqual(importJson(exportJson(emptyState())), emptyState()))
+test('D-day는 서울 날짜 기준', () => {
+  assert.equal(daysLeft('2027-01-08', new Date('2026-12-26T23:30:00+09:00')), 13)
+  assert.equal(today(new Date('2026-12-26T15:30:00Z')), '2026-12-27')
+})
