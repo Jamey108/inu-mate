@@ -1,0 +1,24 @@
+// 수집기와 앱이 같이 쓰는 알림 규칙
+const KEYWORDS = /장학|기숙사|생활원|계절학기|수강신청|졸업/
+const DORM_EXTRA = /선발|입사|납부/
+const EXCLUDE = /대학원|유학생|결과|합격자/
+const MINE = /^(안전공학과|공과대학)$/
+
+export function isAlert({ title, board }) {
+  const keyword = KEYWORDS.test(title) || (board.startsWith('생활원') && DORM_EXTRA.test(title))
+  if (!keyword || EXCLUDE.test(title)) return false
+  const tags = [...title.matchAll(/\[([^\]]+)\]/g)].map((m) => m[1].trim())
+  return !tags.some((t) => /(학과|학부|대학)$/.test(t) && !MINE.test(t))
+}
+
+export function deadlineFromTitle(title, postedDate) {
+  const m = title.match(/[~∼〜]\s*(\d{1,2})\s*[./]\s*(\d{1,2})/)
+  if (!m) return null
+  const [month, day] = [Number(m[1]), Number(m[2])]
+  let year = Number(postedDate.slice(0, 4))
+  // 게시일보다 여섯 달 넘게 앞선 달이면 이듬해
+  if (month < Number(postedDate.slice(5, 7)) - 6) year += 1
+  const d = new Date(Date.UTC(year, month - 1, day))
+  if (d.getUTCMonth() !== month - 1 || d.getUTCDate() !== day) return null
+  return d.toISOString().slice(0, 10)
+}
