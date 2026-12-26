@@ -7,6 +7,6 @@
   { "name": "공공기관·공무원 안전직", "items": [
     { "title": "한국사능력검정시험", "why": "지원하려는 곳의 채용 공고에서 반영 여부를 먼저 확인", "source": "https://www.historyexam.go.kr/" },
     { "title": "컴퓨터활용능력", "why": "지원하려는 곳의 채용 공고에서 가점 여부를 먼저 확인", "source": "https://license.korcham.net/" },
-    { "title": "공무원 시험 공고 확인", "why": "직렬별 시험 과목과 자격 가산 확인", "source": "https://www.gosi.kr/" }
+    { "title": "공무원 시험 공고 확인", "why": "직렬별 시험 과목과 자격 가산 확인", "source": "https://gongmuwon.gosi.kr/" }
   ] }
 ] }

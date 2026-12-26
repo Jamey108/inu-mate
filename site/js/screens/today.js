@@ -16,7 +16,7 @@ export default function render(root, state, update) {
     if (title.trim() && days.length) update((s) => s.routines.push({ id: uid(), title: title.trim(), days }))
   })
 
-  root.append(
+  root.append(h('div', {},
     h('h1', {}, new Date(date).toLocaleDateString('ko-KR', { month: 'long', day: 'numeric', weekday: 'long', timeZone: 'UTC' })),
     next
       ? h('div', { className: `sign${left <= 14 ? ' near' : ''}${left <= 3 ? ' urgent' : ''}` }, h('div', {}, h('strong', {}, ddayText(left)), h('p', {}, next.title), h('small', {}, next.date)))
@@ -46,5 +46,5 @@ export default function render(root, state, update) {
       h('input', { name: 'title', placeholder: '마감 이름', required: true, 'aria-label': '마감 이름' }),
       h('input', { name: 'date', type: 'date', required: true, 'aria-label': '마감 날짜' }),
       h('button', {}, '마감 추가')),
-  )
+  ))
 }
