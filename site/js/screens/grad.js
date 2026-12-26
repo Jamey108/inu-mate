@@ -1,17 +1,27 @@
 import { h, uid, onSubmit, ddayText } from '../dom.js'
 import { daysLeft } from '../dates.js'
 import { summarize, REQUIREMENTS, ENGLISH, GRADES } from '../grad.js'
+import { latestFor, deadlineFromTitle } from '../rules.js'
 import { exportJson, importJson, importGrades, KEY } from '../store.js'
 
 let scholarships = null
 
+function latestLine(s, notices) {
+  const n = s.match && latestFor(s.match, notices)
+  if (!n || !/^https?:\/\//.test(n.url)) return null
+  const due = deadlineFromTitle(n.title, n.date)
+  return h('small', {}, due ? (daysLeft(due) < 0 ? '지난 공고 ' : `새 공고 ${ddayText(daysLeft(due))} `) : '최근 공고 ', h('a', { href: n.url, target: '_blank', rel: 'noopener' }, n.title))
+}
+
 function scholarshipList() {
   const list = h('ul', {}, h('li', {}, '불러오는 중입니다.'))
+  let notices = []
   const fill = () => list.replaceChildren(...scholarships.map((s) => h('li', {}, h('span', { className: 'body' },
-    h('a', { href: s.url, target: '_blank', rel: 'noopener' }, s.name), h('small', {}, s.amount), h('small', {}, s.condition), h('small', {}, s.when)))))
+    h('a', { href: s.url, target: '_blank', rel: 'noopener' }, s.name), h('small', {}, s.amount), h('small', {}, s.condition), h('small', {}, s.when), latestLine(s, notices)))))
   if (scholarships) fill()
   else fetch('data/scholarships.json', { cache: 'no-cache' }).then((r) => r.json()).then((d) => { scholarships = d; fill() })
     .catch(() => list.replaceChildren(h('li', {}, '장학 목록을 불러오지 못했습니다.')))
+  fetch('data/notices.json', { cache: 'no-cache' }).then((r) => r.json()).then((d) => { notices = d.notices; if (scholarships) fill() }).catch(() => {})
   return list
 }
 

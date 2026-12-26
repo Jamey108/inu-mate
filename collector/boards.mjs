@@ -6,5 +6,6 @@ export const BOARDS = [
   b('safety.inu.ac.kr', 'safety/862', '채용·실습'),
   b('dorm.inu.ac.kr', 'dorm/1521', '생활원 공지'),
   b('dorm.inu.ac.kr', 'dorm/2003', '생활원 선발'),
+  b('www.inu.ac.kr', 'inu/249', '학교 장학'),
   b('www.inu.ac.kr', 'inu/2006', '학교'),
 ]

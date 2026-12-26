@@ -15,6 +15,11 @@ export function isAlert({ title, board }) {
 const LIMITS = [/(지원\s?구간|소득\s?(구간|분위))[^\n※/]{0,15}이하/, /중위\s?소득\s?\d+\s?%\s?이하/, /[12]\s?학년\s?이하\s?재학/]
 export const outOfReach = (text) => LIMITS.some((re) => re.test(text))
 
+// 장학금 하나에 해당하는 가장 새 모집 공고 (결과 발표는 뺀다)
+export const latestFor = (keyword, notices) => notices
+  .filter((n) => n.title.includes(keyword) && !/결과|합격자|지급/.test(n.title))
+  .sort((a, b) => b.date.localeCompare(a.date))[0] ?? null
+
 export function deadlineFromTitle(title, postedDate) {
   const m = title.match(/[~∼〜]\s*(\d{1,2})\s*[./]\s*(\d{1,2})/)
   if (!m) return null

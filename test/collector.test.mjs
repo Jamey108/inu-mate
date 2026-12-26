@@ -48,3 +48,4 @@ test('게시판별 마지막 성공 시각을 남긴다', () => {
   assert.equal(next.boardsOk['학과'], '2026-12-01T00:00:00.000Z')
   assert.equal(next.boardsOk['생활원'], '2026-12-03T00:00:00.000Z')
 })
+test('장학 게시판도 직접 읽는다', () => assert.ok(BOARDS.some((b) => b.path === 'inu/249')))

@@ -32,3 +32,9 @@ test('내 학과나 전체 대상 머리말은 통과, 띄어 쓴 수강 신청�
 test('받을 수 없는 종류는 알림에서 뺀다', () => {
   for (const t of ['[국가2] 국가장학금 Ⅱ유형 지급 안내', '동계방학 국가근로장학생 모집', '저소득층 장학생 선발', '기초생활수급자 장학금']) assert.equal(isAlert(n(t)), false, t)
 })
+import { latestFor } from '../site/js/rules.js'
+test('장학금마다 가장 새 공고를 찾는다', () => {
+  const list = [{ title: '국가우수장학금(이공계) 선발(~11/24)', date: '2026-11-16' }, { title: '국가우수장학금(이공계) 선발(~5/20)', date: '2027-04-29' }, { title: '국가우수장학금 선발 결과', date: '2027-06-01' }]
+  assert.equal(latestFor('국가우수', list).date, '2027-04-29')
+  assert.equal(latestFor('유니포인트', list), null)
+})
