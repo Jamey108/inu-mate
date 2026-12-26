@@ -28,3 +28,10 @@ test('D-day는 서울 날짜 기준', () => {
   assert.equal(daysLeft('2027-01-08', new Date('2026-12-26T23:30:00+09:00')), 13)
   assert.equal(today(new Date('2026-12-26T15:30:00Z')), '2026-12-27')
 })
+test('읽을 수 없는 원본 위에는 저장하지 않는다', () => {
+  const s = mem('{oops')
+  assert.throws(() => save(s, emptyState()))
+  assert.equal(s.getItem(KEY), '{oops')
+  save(s, emptyState(), { force: true })
+  assert.equal(load(s).error, null)
+})

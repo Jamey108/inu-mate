@@ -40,4 +40,7 @@ export function load(storage) {
   }
 }
 
-export const save = (storage, state) => storage.setItem(KEY, JSON.stringify(state))
+export function save(storage, state, { force = false } = {}) {
+  if (!force && load(storage).error) throw new Error('읽을 수 없는 저장 데이터가 있어 덮어쓰지 않습니다')
+  storage.setItem(KEY, JSON.stringify(state))
+}
