@@ -1,0 +1,1 @@
+{"name":"inu-mate","private":true,"type":"module","scripts":{"test":"node --test","collect":"node collector/collect.mjs"},"dependencies":{"fast-xml-parser":"^5.12.2","web-push":"^4.0.0"}}

@@ -1,0 +1,36 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { BOARDS } from '../collector/boards.mjs'
+import { parseRss } from '../collector/rss.mjs'
+import { merge } from '../collector/merge.mjs'
+
+const fixture = readFileSync(new URL('./fixtures/board.xml', import.meta.url), 'utf8')
+const a = { id: '200', title: 'a', url: 'https://x/a', date: '2026-12-20', board: '학과' }
+const old = { id: '100', title: 'old', url: 'https://x/o', date: '2026-01-01', board: '학과' }
+
+test('RSS를 파싱한다', () => {
+  const n = parseRss(fixture, BOARDS[0])[0]
+  assert.equal(n.id, '434931')
+  assert.equal(n.date, '2026-12-17')
+  assert.match(n.title, /부전공 졸업연기/)
+  assert.match(n.url, /^https:\/\/www\.inu\.ac\.kr\/bbs\/safety\/358\/434931\/artclView/)
+})
+test('빈 응답은 빈 목록', () => assert.deepEqual(parseRss('', BOARDS[0]), []))
+test('첫 실행은 새 글이 없다', () => assert.equal(merge(null, [a]).fresh.length, 0))
+test('날짜가 오래돼도 처음 본 ID는 새 글', () => assert.deepEqual(merge({ notices: [a] }, [a, old]).fresh, [old]))
+test('같은 ID는 한 번만', () => {
+  const r = merge({ notices: [], boards: ['학과'] }, [a, { ...a, board: '학교' }])
+  assert.equal(r.data.notices.length, 1)
+  assert.equal(r.fresh.length, 1)
+})
+test('응답에서 빠진 글은 유지', () => assert.equal(merge({ notices: [a] }, []).data.notices.length, 1))
+test('제목이 바뀌면 제목 갱신, 새 글 아님', () => {
+  const r = merge({ notices: [a] }, [{ ...a, title: '[수정] x' }])
+  assert.equal(r.data.notices[0].title, '[수정] x')
+  assert.equal(r.fresh.length, 0)
+})
+test('처음 성공한 게시판의 옛 글은 새 글이 아니다', () => {
+  const r = merge({ notices: [a] }, [a, { ...old, board: '생활원' }])
+  assert.equal(r.fresh.length, 0)
+})
