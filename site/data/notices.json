@@ -1,20 +1,22 @@
 {
- "updatedAt": "2026-12-26T14:35:46.548Z",
+ "updatedAt": "2026-12-26T14:38:25.202Z",
  "boards": [
   "생활원 공지",
   "생활원 선발",
   "채용·실습",
   "학과 공지",
   "학과 학사",
-  "학교"
+  "학교",
+  "학교 장학"
  ],
  "boardsOk": {
-  "학과 학사": "2026-12-26T14:35:46.548Z",
-  "학과 공지": "2026-12-26T14:35:46.548Z",
-  "채용·실습": "2026-12-26T14:35:46.548Z",
-  "생활원 공지": "2026-12-26T14:35:46.548Z",
-  "생활원 선발": "2026-12-26T14:35:46.548Z",
-  "학교": "2026-12-26T14:35:46.548Z"
+  "학과 학사": "2026-12-26T14:38:25.202Z",
+  "학과 공지": "2026-12-26T14:38:25.202Z",
+  "채용·실습": "2026-12-26T14:38:25.202Z",
+  "생활원 공지": "2026-12-26T14:38:25.202Z",
+  "생활원 선발": "2026-12-26T14:38:25.202Z",
+  "학교": "2026-12-26T14:38:25.202Z",
+  "학교 장학": "2026-12-26T14:38:25.202Z"
  },
  "notices": [
   {
@@ -249,6 +251,20 @@
    "board": "학교"
   },
   {
+   "id": "434995",
+   "title": "[나노바이오공학전공]2026-2학기 국가근로장학생 모집 결과 안내",
+   "url": "https://www.inu.ac.kr/bbs/inu/249/434995/artclView?layout=unknown",
+   "date": "2026-12-18",
+   "board": "학교 장학"
+  },
+  {
+   "id": "434966",
+   "title": "[시설관리과] 2026-2학기 국가근로장학생(추가) 선발 결과 안내",
+   "url": "https://www.inu.ac.kr/bbs/inu/249/434966/artclView?layout=unknown",
+   "date": "2026-12-18",
+   "board": "학교 장학"
+  },
+  {
    "id": "434931",
    "title": "2027년 2월 졸업예정자 중 부전공 졸업연기 신청 안내",
    "url": "https://www.inu.ac.kr/bbs/safety/358/434931/artclView?layout=unknown",
@@ -256,11 +272,67 @@
    "board": "학과 학사"
   },
   {
+   "id": "434928",
+   "title": "[학산도서관] 2026-2학기 교내봉사장학생 추가모집 선발결과",
+   "url": "https://www.inu.ac.kr/bbs/inu/249/434928/artclView?layout=unknown",
+   "date": "2026-12-17",
+   "board": "학교 장학"
+  },
+  {
+   "id": "434927",
+   "title": "[학산도서관] 2026-2학기 국가근로장학생 추가모집 선발결과",
+   "url": "https://www.inu.ac.kr/bbs/inu/249/434927/artclView?layout=unknown",
+   "date": "2026-12-17",
+   "board": "학교 장학"
+  },
+  {
+   "id": "434792",
+   "title": "[공자학원] 26-2학기 국가근로장학생 추가 모집 결과 안내",
+   "url": "https://www.inu.ac.kr/bbs/inu/249/434792/artclView?layout=unknown",
+   "date": "2026-12-16",
+   "board": "학교 장학"
+  },
+  {
+   "id": "434773",
+   "title": "[총무과] 2026-2학기 동계방학 총무과 교내봉사장학생 선발 공고 (~12/23까지)",
+   "url": "https://www.inu.ac.kr/bbs/inu/249/434773/artclView?layout=unknown",
+   "date": "2026-12-16",
+   "board": "학교 장학"
+  },
+  {
+   "id": "434769",
+   "title": "[교외 16개 근로지, 35명] 2026-2학기 동계방학 국가근로장학생 선발 안내 [~12.21.(월)]",
+   "url": "https://www.inu.ac.kr/bbs/inu/249/434769/artclView?layout=unknown",
+   "date": "2026-12-16",
+   "board": "학교 장학"
+  },
+  {
+   "id": "434760",
+   "title": "[중국학술원] 2026-2학기 동계방학기간 교내 봉사장학생 선발 결과 안내",
+   "url": "https://www.inu.ac.kr/bbs/inu/249/434760/artclView?layout=unknown",
+   "date": "2026-12-16",
+   "board": "학교 장학"
+  },
+  {
+   "id": "434739",
+   "title": "[교외장학] 2027년 DB김준기문화재단  드림리더 장학생 (4기) 모집 안내",
+   "url": "https://www.inu.ac.kr/bbs/inu/249/434739/artclView?layout=unknown",
+   "date": "2026-12-16",
+   "board": "학교 장학"
+  },
+  {
    "id": "434712",
    "title": "2027학년도 1학기 기숙사생 선발 안내(2026.12.24 13:30수정)",
    "url": "https://www.inu.ac.kr/bbs/dorm/2003/434712/artclView?layout=unknown",
    "date": "2026-12-15",
    "board": "생활원 선발"
+  },
+  {
+   "id": "434691",
+   "title": "[AI멘토링] 2026학년도 2학기 대학생 청소년 AI 교육지원장학금 멘토 모집",
+   "url": "https://www.inu.ac.kr/bbs/inu/249/434691/artclView?layout=unknown",
+   "date": "2026-12-15",
+   "board": "학교 장학"
   },
   {
    "id": "434653",
@@ -275,6 +347,13 @@
    "url": "https://www.inu.ac.kr/bbs/safety/358/434652/artclView?layout=unknown",
    "date": "2026-12-15",
    "board": "학과 학사"
+  },
+  {
+   "id": "434638",
+   "title": "[에너지화학공학과] 2026학년도 겨울방학 국가근로장학생 모집 (12/17 (목))",
+   "url": "https://www.inu.ac.kr/bbs/inu/249/434638/artclView?layout=unknown",
+   "date": "2026-12-15",
+   "board": "학교 장학"
   },
   {
    "id": "434606",
