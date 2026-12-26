@@ -1,5 +1,6 @@
 import { h } from './dom.js'
 import { load, save, KEY } from './store.js'
+import { today as todayDate } from './dates.js'
 import today from './screens/today.js'
 import notices from './screens/notices.js'
 import grad from './screens/grad.js'
@@ -23,7 +24,9 @@ function update(change, options) {
   draw()
 }
 
+let drawnOn = todayDate()
 function draw() {
+  drawnOn = todayDate()
   const name = current()
   for (const a of document.querySelectorAll('#tabs a')) a.toggleAttribute('aria-current', a.hash === '#' + name)
   const box = h('div')
@@ -38,7 +41,7 @@ function draw() {
 }
 
 addEventListener('hashchange', () => { draw(); scrollTo(0, 0) })
-// 날짜가 바뀐 뒤 앱을 다시 열면 오늘 할 일을 새로 그린다
-document.addEventListener('visibilitychange', () => { if (!document.hidden && !document.activeElement?.matches('input,select')) draw() })
+// 날짜가 바뀐 뒤 앱을 다시 열 때만 새로 그린다 (다른 앱에 다녀와도 입력 중인 내용은 남는다)
+document.addEventListener('visibilitychange', () => { if (!document.hidden && todayDate() !== drawnOn) draw() })
 draw()
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js')

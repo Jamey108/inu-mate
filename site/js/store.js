@@ -1,4 +1,6 @@
 // 개인 데이터는 이 폰에만 저장한다
+import { GRADES } from './grad.js'
+
 export const KEY = 'inu-mate'
 const LISTS = ['routines', 'deadlines', 'courses', 'certs']
 
@@ -19,13 +21,25 @@ export const emptyState = () => ({
 
 const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v)
 
+const text_ = (v) => typeof v === 'string' && v !== ''
+const isDate = (v) => /^\d{4}-\d\d-\d\d$/.test(v)
+const optionalDate = (v) => v === undefined || v === '' || isDate(v)
+const VALID = {
+  routines: (r) => text_(r.id) && text_(r.title) && Array.isArray(r.days) && r.days.every(Number.isInteger),
+  deadlines: (d) => text_(d.id) && text_(d.title) && isDate(d.date),
+  courses: (c) => text_(c.id) && text_(c.name) && text_(c.category) && typeof c.term === 'string' && Number.isFinite(c.credits) && c.grade in GRADES,
+  certs: (c) => text_(c.id) && text_(c.name) && optionalDate(c.issued) && optionalDate(c.expires),
+}
+
 export function importJson(text) {
   const data = JSON.parse(text)
   const bad = !isObject(data) || data.version !== 1
-    || LISTS.some((k) => !Array.isArray(data[k]) || !data[k].every(isObject))
+    || LISTS.some((k) => !Array.isArray(data[k]) || !data[k].every((v) => isObject(v) && VALID[k](v)))
     || ['checks', 'profile'].some((k) => !isObject(data[k]))
-  if (bad) throw new Error('챙김 백업 파일이 아닙니다')
-  return { ...emptyState(), ...data }
+    || !Object.values(data.checks).every(Array.isArray)
+    || (data.career !== undefined && !isObject(data.career))
+  if (bad) throw new Error('챙김 백업 파일이 아니거나 내용이 손상됐습니다')
+  return { ...emptyState(), ...data, profile: { ...emptyState().profile, ...data.profile } }
 }
 
 export const exportJson = (state) => JSON.stringify(state, null, 1)
@@ -42,5 +56,8 @@ export function load(storage) {
 
 export function save(storage, state, { force = false } = {}) {
   if (!force && load(storage).error) throw new Error('읽을 수 없는 저장 데이터가 있어 덮어쓰지 않습니다')
+  // 가져오기·초기화 전 상태는 한 벌 남긴다
+  const before = storage.getItem(KEY)
+  if (force && before !== null) storage.setItem(KEY + '-previous', before)
   storage.setItem(KEY, JSON.stringify(state))
 }

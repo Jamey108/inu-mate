@@ -1,7 +1,7 @@
 import { h, uid, onSubmit, ddayText } from '../dom.js'
 import { daysLeft } from '../dates.js'
 import { summarize, REQUIREMENTS, ENGLISH, GRADES } from '../grad.js'
-import { exportJson, importJson } from '../store.js'
+import { exportJson, importJson, KEY } from '../store.js'
 
 const CATEGORIES = ['전공', '교양필수', '핵심교양', '심화교양', '일반선택']
 const select = (name, options, label) => h('select', { name, 'aria-label': label }, options.map((o) => h('option', {}, o)))
@@ -35,7 +35,7 @@ export default function render(root, state, update) {
 
   root.append(
     h('h1', {}, '졸업'),
-    h('p', { className: 'sub' }, '2023학년도 입학 안전공학과 기준입니다. 최종 확인은 학과에서 하세요.'),
+    h('p', { className: 'sub' }, '안전공학과 졸업요건 페이지 기준입니다. 최종 확인은 학과에서 하세요.'),
     h('div', { className: 'row' }, h('label', {}, '전공 형태 '), h('select', { onchange: (e) => update((s) => { s.profile.majorType = e.target.value }) },
       [['single', '단일전공'], ['minor', '부전공'], ['double', '복수전공']].map(([v, t]) => h('option', { value: v, selected: v === majorType }, t)))),
     h('ul', {},
@@ -75,6 +75,12 @@ export default function render(root, state, update) {
 
     h('h2', {}, '백업'),
     h('p', { className: 'sub' }, '데이터는 이 폰에만 있습니다. 가끔 파일로 저장해 두세요.'),
-    h('div', { className: 'row' }, h('button', { onclick: () => backup(state) }, '백업 파일 만들기'), h('label', {}, '백업 가져오기 ', h('input', { type: 'file', accept: '.json,application/json', onchange: restore }))),
+    h('div', { className: 'row' }, h('button', { onclick: () => backup(state) }, '백업 파일 만들기'), h('label', {}, '백업 가져오기 ', h('input', { type: 'file', accept: '.json,application/json', onchange: restore })),
+      localStorage.getItem(KEY + '-previous') && h('button', { onclick: () => {
+        try {
+          const previous = importJson(localStorage.getItem(KEY + '-previous'))
+          if (confirm('가져오기 전 상태로 되돌릴까요?')) update((s) => Object.assign(s, previous), { force: true })
+        } catch (err) { alert(err.message) }
+      } }, '가져오기 전으로 되돌리기')),
   )
 }

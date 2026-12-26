@@ -26,3 +26,6 @@ test('제목의 마감일', () => {
   assert.equal(deadlineFromTitle('GS건설 채용 안내', '2026-12-08'), null)
   assert.equal(deadlineFromTitle('안내(~13.45)', '2026-12-08'), null)
 })
+test('내 학과나 전체 대상 머리말은 통과, 띄어 쓴 수강 신청도 알림', () => {
+  for (const t of ['[공과대학 안전공학과] 장학생 모집', '[전체 학과] 장학금 신청', '동계 수강 신청 안내']) assert.equal(isAlert(n(t)), true, t)
+})

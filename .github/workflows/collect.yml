@@ -25,6 +25,8 @@ jobs:
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -32,7 +34,16 @@ jobs:
       - run: npm ci
       - run: node --test
       - run: node collector/collect.mjs
+      - name: 알림
+        id: notify
+        continue-on-error: true
+        run: node collector/notify.mjs
+        env:
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+          PUSH_SUBSCRIPTION: ${{ secrets.PUSH_SUBSCRIPTION }}
+          TEST_PUSH: ${{ inputs.test_push }}
       - name: 새 글이 있으면 저장
+        if: steps.notify.outcome == 'success'
         run: |
           if ! git diff --quiet -I'"updatedAt"' -- site/data/notices.json; then
             git config user.name github-actions
@@ -45,9 +56,3 @@ jobs:
           path: site
       - id: deploy
         uses: actions/deploy-pages@v4
-      - name: 알림
-        run: node collector/notify.mjs
-        env:
-          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
-          PUSH_SUBSCRIPTION: ${{ secrets.PUSH_SUBSCRIPTION }}
-          TEST_PUSH: ${{ inputs.test_push }}

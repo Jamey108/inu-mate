@@ -35,3 +35,17 @@ test('읽을 수 없는 원본 위에는 저장하지 않는다', () => {
   save(s, emptyState(), { force: true })
   assert.equal(load(s).error, null)
 })
+test('항목이 망가진 백업은 거부한다', () => {
+  const bad = (patch) => JSON.stringify({ ...emptyState(), ...patch })
+  for (const patch of [{ routines: [{}] }, { courses: [{ id: '1', term: '2023-1', credits: 3, grade: 'A0', category: '전공' }] },
+    { courses: [{ id: '1', name: 'a', term: 2023, credits: 3, grade: 'A0', category: '전공' }] }, { deadlines: [{ id: '1', title: 'x' }] },
+    { certs: [{ id: '1' }] }, { career: null }, { checks: { '2026-01-01': 3 } }])
+    assert.throws(() => importJson(bad(patch)), JSON.stringify(patch))
+})
+test('프로필의 빠진 값은 기본값', () => assert.equal(importJson(JSON.stringify({ ...emptyState(), profile: {} })).profile.majorType, 'single'))
+test('가져오기 전 상태를 남긴다', () => {
+  const s = mem(); save(s, emptyState())
+  const before = s.getItem(KEY)
+  save(s, { ...emptyState(), deadlines: [] }, { force: true })
+  assert.equal(s.getItem(KEY + '-previous'), before)
+})

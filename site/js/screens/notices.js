@@ -5,6 +5,8 @@ import { isInstalled, pushSupported, subscribe } from '../push.js'
 let data = null
 let onlyMine = true
 let query = ''
+let board = ''
+let limit = 30
 
 function pushBox() {
   const out = h('div')
@@ -33,9 +35,15 @@ export default function render(root, state, update) {
     h('button', { className: 'primary' }, '저장'),
     deadlineFromTitle(n.title, n.date) && h('small', {}, '제목에서 읽은 날짜입니다. 원문을 확인하세요.'))
 
+  const boards = h('select', { 'aria-label': '게시판', onchange: (e) => { board = e.target.value; limit = 30; fill() } })
+  const more = h('button', { onclick: () => { limit += 30; fill() } }, '더 보기')
+
   const fill = () => {
     if (!data) return
-    const shown = data.notices.filter((n) => (!onlyMine || isAlert(n)) && n.title.toLowerCase().includes(query.toLowerCase())).slice(0, 80)
+    boards.replaceChildren(...['', ...data.boards].map((b) => h('option', { value: b, selected: b === board }, b || '모든 게시판')))
+    const matched = data.notices.filter((n) => (!onlyMine || isAlert(n)) && (!board || n.board === board) && n.title.toLowerCase().includes(query.toLowerCase()))
+    const shown = matched.slice(0, limit)
+    more.hidden = matched.length <= limit
     list.replaceChildren(...shown.map((n) => {
       const item = h('li', {}, h('span', { className: 'body' },
         h('a', { href: /^https:\/\//.test(n.url) ? n.url : '#notices', target: '_blank', rel: 'noopener' }, n.title),
@@ -45,7 +53,10 @@ export default function render(root, state, update) {
     }))
     const age = (Date.now() - Date.parse(data.updatedAt)) / 3_600_000
     status.className = age > 24 ? 'alert' : 'sub'
-    status.textContent = `${new Date(data.updatedAt).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' })} 수집${age > 24 ? '. 하루 넘게 갱신되지 않았습니다.' : ''}${shown.length ? '' : ' 해당하는 공지가 없습니다.'}`
+    const stale = Object.entries(data.boardsOk ?? {}).filter(([, t]) => Date.now() - Date.parse(t) > 86_400_000).map(([b]) => b)
+    if (stale.length) status.className = 'alert'
+    status.textContent = `${stale.length ? `${stale.join(', ')} 게시판은 하루 넘게 읽지 못했습니다. ` : ''}`
+    status.textContent += `${new Date(data.updatedAt).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' })} 수집${age > 24 ? '. 하루 넘게 갱신되지 않았습니다.' : ''}${shown.length ? '' : ' 해당하는 공지가 없습니다.'}`
   }
 
   const toggle = (label, value) => h('button', { 'aria-pressed': String(onlyMine === value), onclick: (e) => {
@@ -55,9 +66,9 @@ export default function render(root, state, update) {
   } }, label)
 
   root.append(h('h1', {}, '공지'), pushBox(),
-    h('div', { className: 'row' }, toggle('챙길 것', true), toggle('전체', false)),
+    h('div', { className: 'row' }, toggle('챙길 것', true), toggle('전체', false), boards),
     h('div', { className: 'row' }, h('input', { type: 'search', placeholder: '제목 검색', value: query, 'aria-label': '제목 검색', style: 'flex:1', oninput: (e) => { query = e.target.value; fill() } })),
-    status, list)
+    status, list, more)
 
   fill()
   fetch('data/notices.json', { cache: 'no-cache' })

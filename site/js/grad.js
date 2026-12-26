@@ -1,4 +1,4 @@
-// 안전공학과 2023학년도 입학 기준 (safety.inu.ac.kr 졸업요건, 2026-12-26 확인)
+// 안전공학과 졸업요건 (safety.inu.ac.kr 졸업요건, 2026-12-26 확인)
 import { today } from './dates.js'
 
 export const REQUIREMENTS = {
