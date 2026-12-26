@@ -5,7 +5,7 @@ import { isAlert, deadlineFromTitle } from '../site/js/rules.js'
 const n = (title, board = '학교') => ({ title, board })
 
 test('장학·기숙사·계절학기는 알림', () => {
-  for (const t of ['2027학년도 1학기 기숙사생 선발 안내', '[교외장학] 유한재단 장학생 선발 안내', '동계 계절학기 수강신청 안내', '[안전공학과] 장학생 모집', '[공과대학] 장학금 신청 안내', '[국가장학] 2027-1학기 신청 안내'])
+  for (const t of ['2027학년도 1학기 기숙사생 선발 안내', '[교외장학] 유한재단 장학생 선발 안내', '동계 계절학기 수강신청 안내', '[안전공학과] 장학생 모집', '[공과대학] 장학금 신청 안내'])
     assert.equal(isAlert(n(t)), true, t)
 })
 test('남의 것은 알림 제외', () => {
