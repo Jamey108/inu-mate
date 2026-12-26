@@ -13,14 +13,14 @@ export function buildPayload(fresh) {
     : { title: `새 공지 ${list.length}건`, body: `${first.title} 외 ${list.length - 1}건`, url: './#notices' }
 }
 
-export async function notify(payload, subscription, send = (s, body) => webpush.sendNotification(s, body), wait = 5000) {
+export async function notify(payload, subscription, send = (s, body) => webpush.sendNotification(s, body), wait = 5000, log = console.log) {
   for (let attempt = 1; attempt <= 3; attempt++) {
     try {
       await send(subscription, JSON.stringify(payload))
       return 'sent'
     } catch (e) {
       if (e.statusCode === 404 || e.statusCode === 410) return 'expired'
-      console.log(`알림 전송 실패 (${attempt}/3): ${e.statusCode ?? e.message}`)
+      log(`알림 전송 실패 (${attempt}/3): ${e.statusCode ?? e.message}`)
       if (attempt < 3) await new Promise((r) => setTimeout(r, wait))
     }
   }

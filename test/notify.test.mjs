@@ -21,12 +21,14 @@ test('구독 만료는 던지지 않는다', async () => {
 })
 test('다른 전송 오류도 수집을 막지 않는다', async () => {
   const send = async () => { throw new Error('network') }
-  assert.equal(await notify({ title: 't', body: 'b' }, {}, send), 'failed')
+  const lines = []
+  assert.equal(await notify({ title: 't', body: 'b' }, {}, send, 0, (line) => lines.push(line)), 'failed')
+  assert.equal(lines.length, 3)
 })
 test('일시적인 실패는 세 번까지 다시 보낸다', async () => {
   let calls = 0
   const send = async () => { if (++calls < 3) throw new Error('network') }
-  assert.equal(await notify({ title: 't' }, {}, send, 0), 'sent')
+  assert.equal(await notify({ title: 't' }, {}, send, 0, () => {}), 'sent')
   assert.equal(calls, 3)
 })
 import { cleanKey } from '../collector/notify.mjs'
