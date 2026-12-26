@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises'
 import { pathToFileURL } from 'node:url'
-import webpush from 'web-push'
+import * as webpush from 'web-push'
 import { isAlert } from '../site/js/rules.js'
 import { VAPID_PUBLIC_KEY } from '../site/js/config.js'
 

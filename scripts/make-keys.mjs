@@ -1,6 +1,6 @@
 // 알림용 키 생성. 개인키는 private/ 에만 둔다 (커밋 제외)
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
-import webpush from 'web-push'
+import * as webpush from 'web-push'
 
 mkdirSync('private', { recursive: true })
 if (!existsSync('private/vapid.json')) writeFileSync('private/vapid.json', JSON.stringify(webpush.generateVAPIDKeys(), null, 1))
