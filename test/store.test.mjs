@@ -8,7 +8,7 @@ const mem = (init) => { const m = new Map(init ? [[KEY, init]] : []); return { g
 test('처음에는 빈 상태이고 기숙사 마감이 들어 있다', () => {
   const { state, error } = load(mem())
   assert.equal(error, null)
-  assert.deepEqual(state.deadlines.map((d) => d.date), ['2027-01-11', '2027-01-15', '2027-01-18', '2027-01-04', '2027-01-15', '2027-01-15'])
+  assert.deepEqual(state.deadlines.map((d) => d.date), ['2027-01-11', '2027-01-15', '2027-01-18', '2027-01-04', '2027-01-15'])
 })
 test('저장한 것을 다시 읽는다', () => {
   const s = mem(); const state = emptyState(); state.routines.push({ id: '1', title: '영어', days: [1] })
@@ -62,4 +62,17 @@ test('이미 쓰던 폰에도 새 기본 마감이 들어오고, 지운 것은 �
 test('빼기로 한 기본 마감은 이미 저장된 폰에서도 사라진다', () => {
   const old = { ...emptyState(), deadlines: [{ id: 'kosaf-1st', title: 'x', date: '2027-01-07', source: '기본' }, { id: 'mine', title: 'y', date: '2027-01-07', source: '직접' }] }
   assert.deepEqual(load(mem(JSON.stringify(old))).state.deadlines.map((d) => d.id), ['mine'])
+})
+import { importGrades } from '../site/js/store.js'
+const grades = (courses) => JSON.stringify({ type: 'chaenggim-grades', courses })
+const g = { term: '2023-1', name: '물리(1)', category: '기초교양', credits: 3, grade: 'A0' }
+test('성적 파일은 과목만 합치고 나머지는 그대로 둔다', () => {
+  const state = { ...emptyState(), routines: [{ id: 'r', title: 't', days: [1] }], courses: [{ id: 'a', ...g, grade: 'F' }, { id: 'b', ...g, name: '직접' }] }
+  const next = importGrades(state, grades([g]))
+  assert.deepEqual(next.courses.map((c) => [c.name, c.grade]), [['직접', 'A0'], ['물리(1)', 'A0']])
+  assert.deepEqual(next.routines, state.routines)
+  assert.equal(importGrades(next, grades([g])).courses.length, 2)
+})
+test('성적 파일이 아니거나 값이 이상하면 거절', () => {
+  for (const text of ['{}', grades([{ ...g, grade: 'Z' }]), grades([])]) assert.throws(() => importGrades(emptyState(), text))
 })

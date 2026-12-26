@@ -25,7 +25,7 @@ export function summarize(state, now = new Date()) {
   const sum = (list) => list.reduce((n, c) => n + Number(c.credits), 0)
   const graded = courses.filter((c) => GRADES[c.grade] != null)
   const gradedCredits = sum(graded)
-  const required = earned.filter((c) => c.category === '교양필수')
+  const required = earned.filter((c) => c.category === '교양필수' || c.category === '기초교양')
   return {
     total: sum(earned),
     major: sum(earned.filter((c) => c.category === '전공')),

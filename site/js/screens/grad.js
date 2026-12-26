@@ -1,7 +1,7 @@
 import { h, uid, onSubmit, ddayText } from '../dom.js'
 import { daysLeft } from '../dates.js'
 import { summarize, REQUIREMENTS, ENGLISH, GRADES } from '../grad.js'
-import { exportJson, importJson, KEY } from '../store.js'
+import { exportJson, importJson, importGrades, KEY } from '../store.js'
 
 let scholarships = null
 
@@ -15,7 +15,7 @@ function scholarshipList() {
   return list
 }
 
-const CATEGORIES = ['전공', '교양필수', '핵심교양', '심화교양', '일반선택']
+const CATEGORIES = ['전공', '기초교양', '교양필수', '핵심교양', '심화교양', '일반선택']
 const select = (name, options, label) => h('select', { name, 'aria-label': label }, options.map((o) => h('option', {}, o)))
 const input = (name, placeholder, more = {}) => h('input', { name, placeholder, 'aria-label': placeholder, ...more })
 
@@ -45,6 +45,17 @@ export default function render(root, state, update) {
     }
   }
 
+  const loadGrades = async (e) => {
+    const file = e.target.files[0]
+    if (!file) return
+    try {
+      const next = importGrades(state, await file.text())
+      update((s) => { s.courses = next.courses })
+    } catch (err) {
+      alert(`가져오지 못했습니다: ${err.message}`)
+    }
+  }
+
   root.append(
     h('h1', {}, '졸업·장학'),
     h('p', { className: 'sub' }, '안전공학과 졸업요건 페이지 기준입니다. 최종 확인은 학과에서 하세요.'),
@@ -53,6 +64,7 @@ export default function render(root, state, update) {
     h('ul', {},
       bar('총 학점', r.total, REQUIREMENTS.total),
       bar('전공 학점', r.major, REQUIREMENTS.major[majorType]),
+      h('li', {}, h('span', { className: 'body' }, '교양 학점'), h('span', { className: 'sub' }, `${r.total - r.major}학점`)),
       bar('핵심교양 과목', r.coreCount, REQUIREMENTS.core),
       Object.entries(r.liberalRequired).map(([name, ok]) => flag(name, ok, '교양필수')),
       flag('영어졸업인증', r.english, `TOEIC ${ENGLISH.TOEIC}, TOEIC Speaking ${ENGLISH['TOEIC Speaking']}, OPIc IM 이상 등`),
@@ -67,6 +79,7 @@ export default function render(root, state, update) {
     scholarshipList(),
 
     h('h2', {}, `과목 ${state.courses.length}`),
+    h('div', { className: 'row' }, h('label', {}, '포털 성적 파일 불러오기 ', h('input', { type: 'file', accept: '.json,application/json', onchange: loadGrades }))),
     h('form', { onsubmit: onSubmit((v) => update((s) => s.courses.push({ id: uid(), ...v, credits: Number(v.credits) }))) },
       input('term', '학기 (예: 2023-1, 2023-여름)', { required: true, pattern: '20\\d\\d-(1|2|여름|겨울)' }),
       input('name', '과목명', { required: true }),

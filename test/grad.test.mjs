@@ -46,3 +46,7 @@ test('요건 값', () => {
   assert.deepEqual(REQUIREMENTS.major, { single: 72, minor: 60, double: 42 })
   assert.equal(REQUIREMENTS.core, 3)
 })
+test('기초교양으로 들은 필수 과목도 인정', () => {
+  const r = summarize(state({ courses: [course('Academic English', 'B+', 2, '2023-1', '기초교양')] }))
+  assert.equal(r.liberalRequired['Academic English'], true)
+})

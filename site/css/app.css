@@ -34,6 +34,12 @@ progress::-webkit-progress-bar { background: var(--line) }
 progress::-webkit-progress-value { background: var(--go) }
 .ok { color: var(--go); font-weight: 700 }
 .alert { margin-top: 14px; padding: 12px 14px; border-radius: 10px; border: 2px solid var(--warn) }
+li:has(.detail) { flex-wrap: wrap; align-items: flex-start }
+button.title { display: block; width: 100%; min-height: 0; border: 0; background: none; padding: 0; text-align: left; color: var(--go) }
+.detail { flex-basis: 100%; min-width: 0; padding: 12px; border-radius: 10px; background: var(--plate); border: 1px solid var(--line) }
+.detail p { margin-bottom: 8px }
+.excerpt { white-space: pre-line; font-size: 14px }
+a.button { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 14px; border-radius: 10px; border: 1px solid var(--go); text-decoration: none; font-weight: 700 }
 nav { position: fixed; inset: auto 0 0 0; display: flex; background: var(--plate); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom) }
 nav a { flex: 1; text-align: center; padding: 16px 0; color: var(--soft); text-decoration: none; font-weight: 600 }
 nav a[aria-current] { color: var(--go); box-shadow: inset 0 3px 0 var(--go) }

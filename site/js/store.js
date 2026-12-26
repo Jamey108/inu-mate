@@ -11,10 +11,9 @@ const DEFAULT_DEADLINES = [
   { id: 'dorm-pay', title: '1학기 기숙사비 납부 마감 (재학생)', date: '2027-01-18', source: '기본' },
   { id: 'unipoint-approve', title: '유니포인트 활동 승인 마감 (17시)', date: '2027-01-04', source: '기본' },
   { id: 'unipoint-apply', title: '유니포인트장학금 신청 마감 (1/11부터, 17시)', date: '2027-01-15', source: '기본' },
-  { id: 'inu-mirae', title: 'INU 미래로 장학금 신청 마감 (1/6부터, 17시)', date: '2027-01-15', source: '기본' },
 ]
 // 뺀 기본 마감: 저장돼 있던 것도 지운다
-const RETIRED = ['kosaf-1st']
+const RETIRED = ['kosaf-1st', 'inu-mirae']
 const FIRST_SEEDED = DEFAULT_DEADLINES.slice(0, 3).map((d) => d.id)
 
 export const emptyState = () => ({
@@ -53,6 +52,16 @@ export function importJson(text) {
   const seeded = Array.isArray(data.seeded) ? data.seeded : FIRST_SEEDED
   const added = DEFAULT_DEADLINES.filter((d) => !seeded.includes(d.id) && !data.deadlines.some((x) => x.id === d.id))
   return { ...emptyState(), ...data, deadlines: [...data.deadlines.filter((d) => !(d.source === '기본' && RETIRED.includes(d.id))), ...added.map((d) => ({ ...d }))], seeded: [...new Set([...seeded, ...DEFAULT_DEADLINES.map((d) => d.id)])], profile: { ...emptyState().profile, ...data.profile } }
+}
+
+// 성적 파일은 과목만 바꾼다. 같은 학기의 같은 과목은 새 값이 이긴다
+export function importGrades(state, text) {
+  const data = JSON.parse(text)
+  const courses = data?.type === 'chaenggim-grades' && Array.isArray(data.courses) ? data.courses.map((c, i) => ({ ...c, id: `g-${c?.term}-${i}` })) : []
+  if (!courses.length || !courses.every((c) => isObject(c) && VALID.courses(c))) throw new Error('챙김 성적 파일이 아니거나 내용이 손상됐습니다')
+  const key = (c) => `${c.term} ${c.name}`
+  const incoming = new Set(courses.map(key))
+  return { ...state, courses: [...state.courses.filter((c) => !incoming.has(key(c))), ...courses] }
 }
 
 export const exportJson = (state) => JSON.stringify(state, null, 1)

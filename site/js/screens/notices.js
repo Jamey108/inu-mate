@@ -1,8 +1,11 @@
-import { h, uid, onSubmit } from '../dom.js'
+import { h, uid, onSubmit, ddayText } from '../dom.js'
+import { daysLeft } from '../dates.js'
 import { isAlert, deadlineFromTitle } from '../rules.js'
 import { isInstalled, pushSupported, subscribe } from '../push.js'
 
 let data = null
+let details = {}
+const opened = new Set()
 let onlyMine = true
 let query = ''
 let board = ''
@@ -26,6 +29,23 @@ function pushBox() {
   return out
 }
 
+const outside = (href, text, className) => h('a', { href, className, target: '_blank', rel: 'noopener' }, text)
+const safe = (url) => /^https?:\/\//.test(url)
+
+function detailBox(n) {
+  const d = details[n.id]
+  const due = deadlineFromTitle(n.title, n.date)
+  const dorm = /기숙사|생활원/.test(n.title) || n.board.startsWith('생활원')
+  return h('div', { className: 'detail' },
+    due && h('p', {}, h('strong', {}, `마감 ${due} (${ddayText(daysLeft(due))})`), h('small', {}, '제목에서 읽은 날짜입니다. 원문을 확인하세요.')),
+    d?.text ? h('p', { className: 'excerpt' }, d.text) : h('p', { className: 'sub' }, '내용을 아직 가져오지 못했습니다. 원문에서 확인하세요.'),
+    d?.links.filter((l) => safe(l.url)).map((l) => h('p', {}, outside(l.url, l.label))),
+    d?.files.filter((f) => safe(f.url)).map((f) => h('p', {}, outside(f.url, `첨부: ${f.label}`))),
+    h('div', { className: 'row' },
+      safe(n.url) && outside(n.url, '원문 보기', 'button'),
+      dorm ? outside('https://dorm.inu.ac.kr', '생활원 홈페이지', 'button') : outside('https://portal.inu.ac.kr', '포털 로그인', 'button')))
+}
+
 export default function render(root, state, update) {
   const list = h('ul')
   const status = h('p', { className: 'sub' }, '공지를 불러오는 중입니다.')
@@ -46,9 +66,15 @@ export default function render(root, state, update) {
     more.hidden = matched.length <= limit
     list.replaceChildren(...shown.map((n) => {
       const item = h('li', {}, h('span', { className: 'body' },
-        h('a', { href: /^https:\/\//.test(n.url) ? n.url : '#notices', target: '_blank', rel: 'noopener' }, n.title),
+        h('button', { className: 'title', 'aria-expanded': String(opened.has(n.id)), onclick: (e) => {
+          const li = e.target.closest('li')
+          if (opened.delete(n.id)) li.querySelector('.detail').remove()
+          else { opened.add(n.id); li.append(detailBox(n)) }
+          e.target.setAttribute('aria-expanded', String(opened.has(n.id)))
+        } }, n.title),
         h('small', {}, `${n.board}, ${n.date}`)),
       h('button', { className: 'quiet', onclick: (e) => { e.target.replaceWith(h('span')); item.querySelector('.body').append(addForm(n)) } }, '마감 추가'))
+      if (opened.has(n.id)) item.append(detailBox(n))
       return item
     }))
     const age = (Date.now() - Date.parse(data.updatedAt)) / 3_600_000
@@ -71,6 +97,7 @@ export default function render(root, state, update) {
     status, list, more)
 
   fill()
+  fetch('data/details.json', { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : {})).then((d) => { details = d; fill() }).catch(() => {})
   fetch('data/notices.json', { cache: 'no-cache' })
     .then((r) => (r.ok ? r.json() : Promise.reject(new Error(r.status))))
     .then((d) => { data = d; fill() })
