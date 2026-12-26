@@ -29,3 +29,11 @@ test('일시적인 실패는 세 번까지 다시 보낸다', async () => {
   assert.equal(await notify({ title: 't' }, {}, send, 0), 'sent')
   assert.equal(calls, 3)
 })
+import { cleanKey } from '../collector/notify.mjs'
+test('붙여넣으며 섞인 공백과 따옴표는 걷어낸다', () => {
+  const key = 'A'.repeat(43)
+  assert.equal(cleanKey(`  "${key}"\r\n`), key)
+})
+test('형식이 다르면 값을 드러내지 않고 알려준다', () => {
+  assert.throws(() => cleanKey('hello world'), (e) => /VAPID_PRIVATE_KEY/.test(e.message) && !/hello/.test(e.message))
+})

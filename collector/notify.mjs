@@ -27,6 +27,12 @@ export async function notify(payload, subscription, send = (s, body) => webpush.
   return 'failed'
 }
 
+export function cleanKey(raw) {
+  const key = raw.trim().replace(/^["']|["']$/g, '')
+  if (!/^[A-Za-z0-9_-]{43}$/.test(key)) throw new Error(`VAPID_PRIVATE_KEY 형식이 다릅니다 (43자여야 하는데 ${key.length}자이거나 다른 문자가 섞임). 다시 등록하세요`)
+  return key
+}
+
 async function main() {
   const { VAPID_PRIVATE_KEY, PUSH_SUBSCRIPTION, TEST_PUSH, GITHUB_REPOSITORY } = process.env
   const payload = TEST_PUSH === 'true'
@@ -34,7 +40,7 @@ async function main() {
     : buildPayload(JSON.parse(await readFile('private/fresh.json', 'utf8')))
   if (!payload) return console.log('알릴 새 공지 없음')
   if (!VAPID_PRIVATE_KEY || !PUSH_SUBSCRIPTION) return console.log('알림 설정(Secrets)이 아직 없음')
-  webpush.setVapidDetails(`https://github.com/${GITHUB_REPOSITORY ?? 'owner/inu-mate'}`, VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY)
+  webpush.setVapidDetails(`https://github.com/${GITHUB_REPOSITORY ?? 'owner/inu-mate'}`, VAPID_PUBLIC_KEY, cleanKey(VAPID_PRIVATE_KEY))
   const result = await notify(payload, JSON.parse(PUSH_SUBSCRIPTION))
   // 실패로 끝내면 workflow 가 새 글을 저장하지 않아 다음 수집에서 다시 알린다
   if (result === 'failed') {
