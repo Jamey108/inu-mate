@@ -8,7 +8,7 @@ export function isAlert({ title, board }) {
   const keyword = KEYWORDS.test(title) || (board.startsWith('생활원') && DORM_EXTRA.test(title))
   if (!keyword || EXCLUDE.test(title)) return false
   const tags = [...title.matchAll(/\[([^\]]+)\]/g)].map((m) => m[1].trim())
-  return !tags.some((t) => /(학과|학부|대학)$/.test(t) && !MINE.test(t))
+  return !tags.some((t) => /(학과|학부|대학)(\s*행정실)?$/.test(t) && !MINE.test(t.replace(/\s*행정실$/, '')))
 }
 
 export function deadlineFromTitle(title, postedDate) {
