@@ -3,6 +3,18 @@ import { daysLeft } from '../dates.js'
 import { summarize, REQUIREMENTS, ENGLISH, GRADES } from '../grad.js'
 import { exportJson, importJson, KEY } from '../store.js'
 
+let scholarships = null
+
+function scholarshipList() {
+  const list = h('ul', {}, h('li', {}, '불러오는 중입니다.'))
+  const fill = () => list.replaceChildren(...scholarships.map((s) => h('li', {}, h('span', { className: 'body' },
+    h('a', { href: s.url, target: '_blank', rel: 'noopener' }, s.name), h('small', {}, s.amount), h('small', {}, s.condition), h('small', {}, s.when)))))
+  if (scholarships) fill()
+  else fetch('data/scholarships.json', { cache: 'no-cache' }).then((r) => r.json()).then((d) => { scholarships = d; fill() })
+    .catch(() => list.replaceChildren(h('li', {}, '장학 목록을 불러오지 못했습니다.')))
+  return list
+}
+
 const CATEGORIES = ['전공', '교양필수', '핵심교양', '심화교양', '일반선택']
 const select = (name, options, label) => h('select', { name, 'aria-label': label }, options.map((o) => h('option', {}, o)))
 const input = (name, placeholder, more = {}) => h('input', { name, placeholder, 'aria-label': placeholder, ...more })
@@ -34,7 +46,7 @@ export default function render(root, state, update) {
   }
 
   root.append(
-    h('h1', {}, '졸업'),
+    h('h1', {}, '졸업·장학'),
     h('p', { className: 'sub' }, '안전공학과 졸업요건 페이지 기준입니다. 최종 확인은 학과에서 하세요.'),
     h('div', { className: 'row' }, h('label', {}, '전공 형태 '), h('select', { onchange: (e) => update((s) => { s.profile.majorType = e.target.value }) },
       [['single', '단일전공'], ['minor', '부전공'], ['double', '복수전공']].map(([v, t]) => h('option', { value: v, selected: v === majorType }, t)))),
@@ -50,6 +62,9 @@ export default function render(root, state, update) {
     h('div', { className: 'row' }, h('label', {}, '장학 목표 평점 '), h('input', { type: 'number', step: '0.01', min: '0', max: '4.5', value: scholarshipGpa ?? '', style: 'width:110px', onchange: (e) => update((s) => { s.profile.scholarshipGpa = e.target.value === '' ? null : Number(e.target.value) }) }),
       scholarshipGpa != null && r.gpa != null && h('span', { className: r.gpa >= scholarshipGpa ? 'ok' : '' }, r.gpa >= scholarshipGpa ? '목표 이상' : `${(scholarshipGpa - r.gpa).toFixed(2)} 부족`)),
     h('small', {}, '누적 평점입니다. 장학금마다 직전 학기 기준인 경우가 있습니다.'),
+
+    h('h2', {}, '장학금'),
+    scholarshipList(),
 
     h('h2', {}, `과목 ${state.courses.length}`),
     h('form', { onsubmit: onSubmit((v) => update((s) => s.courses.push({ id: uid(), ...v, credits: Number(v.credits) }))) },

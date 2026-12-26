@@ -8,7 +8,7 @@ const mem = (init) => { const m = new Map(init ? [[KEY, init]] : []); return { g
 test('처음에는 빈 상태이고 기숙사 마감이 들어 있다', () => {
   const { state, error } = load(mem())
   assert.equal(error, null)
-  assert.deepEqual(state.deadlines.map((d) => d.date), ['2027-01-11', '2027-01-15', '2027-01-18'])
+  assert.deepEqual(state.deadlines.map((d) => d.date), ['2027-01-11', '2027-01-15', '2027-01-18', '2027-01-04', '2027-01-07', '2027-01-15', '2027-01-15'])
 })
 test('저장한 것을 다시 읽는다', () => {
   const s = mem(); const state = emptyState(); state.routines.push({ id: '1', title: '영어', days: [1] })
@@ -48,4 +48,14 @@ test('가져오기 전 상태를 남긴다', () => {
   const before = s.getItem(KEY)
   save(s, { ...emptyState(), deadlines: [] }, { force: true })
   assert.equal(s.getItem(KEY + '-previous'), before)
+})
+test('이미 쓰던 폰에도 새 기본 마감이 들어오고, 지운 것은 되살아나지 않는다', () => {
+  const old = { ...emptyState(), deadlines: [{ id: 'dorm-pay', title: 'x', date: '2027-01-18' }] }
+  delete old.seeded
+  const state = load(mem(JSON.stringify(old))).state
+  const ids = state.deadlines.map((d) => d.id)
+  assert.ok(ids.includes('unipoint-approve'))
+  assert.ok(!ids.includes('dorm-apply'))
+  state.deadlines = state.deadlines.filter((d) => d.id !== 'unipoint-approve')
+  assert.ok(!load(mem(JSON.stringify(state))).state.deadlines.some((d) => d.id === 'unipoint-approve'))
 })
