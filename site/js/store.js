@@ -10,10 +10,11 @@ const DEFAULT_DEADLINES = [
   { id: 'dorm-result', title: '1학기 기숙사 합격 발표 (재학생)', date: '2027-01-15', source: '기본' },
   { id: 'dorm-pay', title: '1학기 기숙사비 납부 마감 (재학생)', date: '2027-01-18', source: '기본' },
   { id: 'unipoint-approve', title: '유니포인트 활동 승인 마감 (17시)', date: '2027-01-04', source: '기본' },
-  { id: 'kosaf-1st', title: '국가장학금 1차 신청 마감 (18시)', date: '2027-01-07', source: '기본' },
   { id: 'unipoint-apply', title: '유니포인트장학금 신청 마감 (1/11부터, 17시)', date: '2027-01-15', source: '기본' },
   { id: 'inu-mirae', title: 'INU 미래로 장학금 신청 마감 (1/6부터, 17시)', date: '2027-01-15', source: '기본' },
 ]
+// 뺀 기본 마감: 저장돼 있던 것도 지운다
+const RETIRED = ['kosaf-1st']
 const FIRST_SEEDED = DEFAULT_DEADLINES.slice(0, 3).map((d) => d.id)
 
 export const emptyState = () => ({
@@ -51,7 +52,7 @@ export function importJson(text) {
   // 앱에 새로 생긴 기본 마감은 한 번만 넣는다 (지우면 다시 생기지 않는다)
   const seeded = Array.isArray(data.seeded) ? data.seeded : FIRST_SEEDED
   const added = DEFAULT_DEADLINES.filter((d) => !seeded.includes(d.id) && !data.deadlines.some((x) => x.id === d.id))
-  return { ...emptyState(), ...data, deadlines: [...data.deadlines, ...added.map((d) => ({ ...d }))], seeded: [...new Set([...seeded, ...DEFAULT_DEADLINES.map((d) => d.id)])], profile: { ...emptyState().profile, ...data.profile } }
+  return { ...emptyState(), ...data, deadlines: [...data.deadlines.filter((d) => !(d.source === '기본' && RETIRED.includes(d.id))), ...added.map((d) => ({ ...d }))], seeded: [...new Set([...seeded, ...DEFAULT_DEADLINES.map((d) => d.id)])], profile: { ...emptyState().profile, ...data.profile } }
 }
 
 export const exportJson = (state) => JSON.stringify(state, null, 1)

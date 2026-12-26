@@ -1,7 +1,7 @@
 // 수집기와 앱이 같이 쓰는 알림 규칙
 const KEYWORDS = /장학|기숙사|생활원|계절학기|수강\s?신청|졸업/
 const DORM_EXTRA = /선발|입사|납부/
-const EXCLUDE = /대학원|유학생|결과|합격자/
+const EXCLUDE = /국가장학|국가근로|저소득|기초생활|차상위|대학원|유학생|결과|합격자/
 const MINE = /안전공학과|전체|^공과대학$/
 
 export function isAlert({ title, board }) {
