@@ -1,0 +1,25 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { buildPayload, notify } from '../collector/notify.mjs'
+
+const n = (title) => ({ id: title, title, url: 'https://x/' + title, board: '학교' })
+
+test('알림 대상이 없으면 null', () => assert.equal(buildPayload([n('GS건설 채용 안내')]), null))
+test('1건은 제목과 원문 링크', () => {
+  const p = buildPayload([n('장학금 신청 안내')])
+  assert.equal(p.body, '장학금 신청 안내')
+  assert.equal(p.url, 'https://x/장학금 신청 안내')
+})
+test('여러 건은 첫 제목 외 N건, 앱의 공지 탭으로', () => {
+  const p = buildPayload([n('장학금 A'), n('장학금 B'), n('장학금 C')])
+  assert.equal(p.body, '장학금 A 외 2건')
+  assert.equal(p.url, './#notices')
+})
+test('구독 만료는 던지지 않는다', async () => {
+  const send = async () => { throw Object.assign(new Error('gone'), { statusCode: 410 }) }
+  assert.equal(await notify({ title: 't', body: 'b' }, {}, send), 'expired')
+})
+test('다른 전송 오류도 수집을 막지 않는다', async () => {
+  const send = async () => { throw new Error('network') }
+  assert.equal(await notify({ title: 't', body: 'b' }, {}, send), 'failed')
+})
